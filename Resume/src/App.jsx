@@ -1,157 +1,128 @@
-import { useState, useCallback } from 'react'
+import { Fragment } from 'react'
 import './App.css'
 import { RESUME_DATA } from './data/resumeData'
-import { Toolbar } from './components/Toolbar'
-import { ResumeHeader } from './components/ResumeHeader'
-import { SkillsSection } from './components/SkillsSection'
-import { ExperienceSection } from './components/ExperienceSection'
-import { EducationSection } from './components/EducationSection'
-import { CertificationsSection } from './components/CertificationsSection'
-import { Toast } from './components/Toast'
 
 function App() {
-  const [settings, setSettings] = useState({
-    font: 'sans', // 'sans' | 'serif'
-    spacing: 'standard', // 'standard' | 'compact'
-    accent: 'teal', // 'teal' | 'navy' | 'indigo' | 'slate'
-    paperTheme: 'light' // 'light' | 'dark'
-  })
-
-  const [toastMessage, setToastMessage] = useState('')
-
-  const showToast = useCallback((msg) => {
-    setToastMessage(msg)
-    setTimeout(() => {
-      setToastMessage('')
-    }, 3200)
-  }, [])
-
-  const handleDismissToast = useCallback(() => {
-    setToastMessage('')
-  }, [])
-
-  const handleUpdateSetting = useCallback((key, value) => {
-    setSettings((prev) => ({ ...prev, [key]: value }))
-  }, [])
-
-  const handlePrint = useCallback(() => {
-    window.print()
-  }, [])
-
-  const handleCopyPlainText = useCallback(() => {
-    const { personal, skills, experience, education, certifications } = RESUME_DATA
-
-    let text = `${personal.name}\n`
-    text += `${personal.role}\n`
-    text += `${personal.phone} | ${personal.email} | ${personal.location}\n`
-    text += `Portfolio: ${personal.portfolio || ''} | GitHub: ${personal.github} | LinkedIn: ${personal.linkedin}\n`
-    if (personal.leetcode || personal.gfg) {
-      text += `LeetCode: ${personal.leetcode || ''} | GeeksforGeeks: ${personal.gfg || ''}\n`
-    }
-    text += `\n`
-
-    text += `SUMMARY\n----------------------------------------\n`
-    text += `${personal.summary}\n\n`
-
-    text += `TECHNICAL SKILLS\n----------------------------------------\n`
-    skills.forEach((s) => {
-      text += `${s.category}: ${s.items.join(', ')}\n`
-    })
-    text += `\n`
-
-    text += `PROJECTS & EXPERIENCE\n----------------------------------------\n`
-    experience.forEach((exp) => {
-      text += `${exp.title} (${exp.period})\n`
-      text += `${exp.role} | ${exp.stack}\n`
-      if (exp.link) {
-        text += `Link: ${exp.link}\n`
-      }
-      exp.bullets.forEach((b) => {
-        text += `  • ${b}\n`
-      })
-      text += `\n`
-    })
-
-    text += `EDUCATION\n----------------------------------------\n`
-    education.forEach((edu) => {
-      text += `${edu.degree} - ${edu.institution} (${edu.period})\n`
-      if (edu.id) text += `  ID: ${edu.id}\n`
-      text += `  ${edu.details}\n\n`
-    })
-
-    text += `CERTIFICATIONS & ACHIEVEMENTS\n----------------------------------------\n`
-    certifications.forEach((c) => {
-      text += `• ${c.title} - ${c.issuer} (${c.meta})\n`
-    })
-
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        showToast('Resume copied to clipboard as plain text!')
-      })
-      .catch(() => {
-        showToast('Unable to copy to clipboard.')
-      })
-  }, [showToast])
-
-  const handleDownloadJson = useCallback(() => {
-    try {
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(RESUME_DATA, null, 2))
-      const downloadAnchor = document.createElement('a')
-      downloadAnchor.setAttribute('href', dataStr)
-      downloadAnchor.setAttribute('download', 'gautam_kumar_resume.json')
-      document.body.appendChild(downloadAnchor)
-      downloadAnchor.click()
-      downloadAnchor.remove()
-      showToast('Resume downloaded as structured JSON!')
-    } catch {
-      showToast('Failed to export JSON.')
-    }
-  }, [showToast])
-
-  const { personal, skills, experience, education, certifications } = RESUME_DATA
+  const { personal, skills, certifications, experience, education } = RESUME_DATA
 
   return (
-    <div className={`page-container theme-${settings.paperTheme}`}>
-      {/* Interactive Top Toolbar (hidden on print) */}
-      <Toolbar
-        settings={settings}
-        onUpdateSetting={handleUpdateSetting}
-        onCopyText={handleCopyPlainText}
-        onDownloadJson={handleDownloadJson}
-        onPrint={handlePrint}
-      />
+    <div className="page">
+      <div className="action-bar">
+        <button type="button" className="print-btn" onClick={() => window.print()}>
+          Print / Save PDF
+        </button>
+      </div>
 
-      {/* Main Resume Sheet */}
-      <main
-        className={`resume-paper font-${settings.font}-mode spacing-${settings.spacing} accent-${settings.accent} paper-${settings.paperTheme}`}
-        id="resume-document"
-      >
-        {/* Header */}
-        <ResumeHeader personal={personal} />
+      <main className="resume">
+        <header className="resume-header">
+          <h1 className="resume-name">{personal.name}</h1>
+          <p className="resume-role">{personal.role}</p>
 
-        {/* Professional Summary */}
+          <div className="contact-row">
+            <span>{personal.phone}</span>
+            <span className="sep" aria-hidden="true">&bull;</span>
+            <a href={`mailto:${personal.email}`}>{personal.email}</a>
+            <span className="sep" aria-hidden="true">&bull;</span>
+            <span>{personal.location}</span>
+            {personal.portfolio && (
+              <>
+                <span className="sep" aria-hidden="true">&bull;</span>
+                <a href={personal.portfolio.url} target="_blank" rel="noreferrer">
+                  {personal.portfolio.label}
+                </a>
+              </>
+            )}
+          </div>
+
+          {personal.links?.length > 0 && (
+            <div className="contact-row">
+              {personal.links.map((link, index) => (
+                <Fragment key={link.label}>
+                  {index > 0 && <span className="sep" aria-hidden="true">&bull;</span>}
+                  <a href={link.url} target="_blank" rel="noreferrer">
+                    {link.label}
+                  </a>
+                </Fragment>
+              ))}
+            </div>
+          )}
+        </header>
+
         <section className="resume-section" aria-labelledby="summary-heading">
           <h2 id="summary-heading" className="section-heading">Professional Summary</h2>
-          <div className="section-divider" />
-          <p className="summary-paragraph">{personal.summary}</p>
+          <p className="summary-text">{personal.summary}</p>
         </section>
 
-        {/* Technical Skills */}
-        <SkillsSection skills={skills} />
+        <section className="resume-section" aria-labelledby="skills-heading">
+          <h2 id="skills-heading" className="section-heading">Technical Skills</h2>
+          <div className="skills-list">
+            {skills.map((skill) => (
+              <div className="skills-row" key={skill.category}>
+                <span className="skills-label">{skill.category}:</span>
+                <span>{skill.items.join(', ')}</span>
+              </div>
+            ))}
+          </div>
+        </section>
 
-        {/* Certifications & Achievements */}
-        <CertificationsSection certifications={certifications} />
+        <section className="resume-section" aria-labelledby="cert-heading">
+          <h2 id="cert-heading" className="section-heading">Certifications &amp; Achievements</h2>
+          <ul className="bullet-list">
+            {certifications.map((cert) => (
+              <li key={cert.title}>
+                <strong>{cert.title}:</strong> {cert.issuer} &bull; {cert.meta}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        {/* Technical Projects & Experience */}
-        <ExperienceSection experience={experience} />
+        <section className="resume-section" aria-labelledby="exp-heading">
+          <h2 id="exp-heading" className="section-heading">Projects &amp; Technical Experience</h2>
+          {experience.map((exp) => (
+            <article className="entry" key={exp.title}>
+              <div className="entry-header">
+                <h3 className="entry-title">{exp.title}</h3>
+                <span className="entry-meta">{exp.period}</span>
+              </div>
+              <div className="entry-sub">
+                <span>
+                  <strong className="entry-role">{exp.role}</strong>
+                  <span aria-hidden="true"> &bull; </span>
+                  <span className="entry-stack">{exp.stack}</span>
+                </span>
+                {exp.link && (
+                  <a href={exp.link} target="_blank" rel="noreferrer" className="entry-link">
+                    {exp.link.replace(/^https?:\/\//, '')}
+                  </a>
+                )}
+              </div>
+              <ul className="bullet-list">
+                {exp.bullets.map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </section>
 
-        {/* Education */}
-        <EducationSection education={education} />
+        <section className="resume-section" aria-labelledby="edu-heading">
+          <h2 id="edu-heading" className="section-heading">Education</h2>
+          {education.map((edu) => (
+            <article className="entry" key={`${edu.institution}-${edu.degree}`}>
+              <div className="entry-header">
+                <h3 className="entry-title">{edu.institution}</h3>
+                <span className="entry-meta">{edu.location}</span>
+              </div>
+              <div className="entry-sub">
+                <span className="entry-degree">{edu.degree}</span>
+                <span className="entry-meta">{edu.period}</span>
+              </div>
+              {edu.id && <p className="edu-id">ID: {edu.id}</p>}
+              <p className="entry-details">{edu.details}</p>
+            </article>
+          ))}
+        </section>
       </main>
-
-      {/* Toast Notification */}
-      <Toast message={toastMessage} onDismiss={handleDismissToast} />
     </div>
   )
 }
