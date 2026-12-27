@@ -3,7 +3,7 @@ import './App.css'
 import { RESUME_DATA } from './data/resumeData'
 
 function App() {
-  const { personal, skills, certifications, experience, education } = RESUME_DATA
+  const { personal, education, projects, skills, certifications } = RESUME_DATA
 
   return (
     <div className="page">
@@ -53,58 +53,6 @@ function App() {
           <p className="summary-text">{personal.summary}</p>
         </section>
 
-        <section className="resume-section" aria-labelledby="skills-heading">
-          <h2 id="skills-heading" className="section-heading">Technical Skills</h2>
-          <div className="skills-list">
-            {skills.map((skill) => (
-              <div className="skills-row" key={skill.category}>
-                <span className="skills-label">{skill.category}:</span>
-                <span>{skill.items.join(', ')}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="resume-section" aria-labelledby="cert-heading">
-          <h2 id="cert-heading" className="section-heading">Certifications &amp; Achievements</h2>
-          <ul className="bullet-list">
-            {certifications.map((cert) => (
-              <li key={cert.title}>
-                <strong>{cert.title}:</strong> {cert.issuer} &bull; {cert.meta}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="resume-section" aria-labelledby="exp-heading">
-          <h2 id="exp-heading" className="section-heading">Projects &amp; Technical Experience</h2>
-          {experience.map((exp) => (
-            <article className="entry" key={exp.title}>
-              <div className="entry-header">
-                <h3 className="entry-title">{exp.title}</h3>
-                <span className="entry-meta">{exp.period}</span>
-              </div>
-              <div className="entry-sub">
-                <span>
-                  <strong className="entry-role">{exp.role}</strong>
-                  <span aria-hidden="true"> &bull; </span>
-                  <span className="entry-stack">{exp.stack}</span>
-                </span>
-                {exp.link && (
-                  <a href={exp.link} target="_blank" rel="noreferrer" className="entry-link">
-                    {exp.link.replace(/^https?:\/\//, '')}
-                  </a>
-                )}
-              </div>
-              <ul className="bullet-list">
-                {exp.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </section>
-
         <section className="resume-section" aria-labelledby="edu-heading">
           <h2 id="edu-heading" className="section-heading">Education</h2>
           {education.map((edu) => (
@@ -121,6 +69,53 @@ function App() {
               <p className="entry-details">{edu.details}</p>
             </article>
           ))}
+        </section>
+
+        <section className="resume-section" aria-labelledby="projects-heading">
+          <h2 id="projects-heading" className="section-heading">Projects</h2>
+          {projects.map((project) => (
+            <article className="entry" key={project.title}>
+              <div className="entry-header">
+                <h3 className="entry-title">{project.title}</h3>
+                <span className="entry-meta">{project.period}</span>
+              </div>
+              <div className="entry-sub">
+                <span>
+                  <strong className="entry-role">{project.role}</strong>
+                  <span aria-hidden="true"> &bull; </span>
+                  <span className="entry-stack">{project.stack}</span>
+                </span>
+              </div>
+              <ul className="bullet-list">
+                {project.bullets.map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </section>
+
+        <section className="resume-section" aria-labelledby="skills-heading">
+          <h2 id="skills-heading" className="section-heading">Technical Skills</h2>
+          <div className="skills-list">
+            {skills.map((skill) => (
+              <div className="skills-row" key={skill.category}>
+                <span className="skills-label">{skill.category}:</span>
+                <span>{skill.items.join(', ')}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="resume-section" aria-labelledby="cert-heading">
+          <h2 id="cert-heading" className="section-heading">Certifications</h2>
+          <ul className="bullet-list">
+            {certifications.map((cert) => (
+              <li key={cert.title}>
+                <strong>{cert.title}:</strong> {cert.issuer} &bull; {cert.meta}
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
     </div>
